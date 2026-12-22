@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+export default function TestTools(){
+ const [key,setKey]=useState(""),[result,setResult]=useState("No test has been run yet."),[busy,setBusy]=useState(false);
+ async function run(action:string,extra:any={}){setBusy(true);setResult("Running "+action+"...");try{const r=await fetch("/api/test-tools",{method:"POST",headers:{"Content-Type":"application/json","x-test-tools-key":key},body:JSON.stringify({action,...extra})});const d=await r.json();setResult(JSON.stringify(d,null,2));}catch(e){setResult(String(e));}finally{setBusy(false);}}
+ const actions=[["one","Generate one test lead","Creates one valid lead and runs allocation."],["ten","Generate 10 leads simultaneously","Concurrent load test with 10 different mobile numbers."],["twenty","Generate 20 leads simultaneously","Concurrent load test with 20 different mobile numbers."],["success","Simulate successful payment","Creates a pending subscription payment and signs a success webhook."],["failed","Simulate failed payment","Creates a pending payment and sends a signed failure event."],["duplicate","Trigger duplicate webhook events","Sends the same successful webhook event twice."],["invalid","Test invalid webhook signature","Sends a webhook with an invalid signature."],["quotas","View provider quotas","Shows current quota and allocation counters."],["pending","View pending lead allocations","Lists leads waiting for eligible providers."],["retry","Retry pending allocations / failed notifications","Retries allocation where possible and notification queue records."]];
+ return <main className="shell"><div className="page-title"><div className="eyebrow">Protected diagnostics</div><h1>Test tools</h1><p className="muted">Enter the TEST_TOOLS_KEY from your environment file. Ordinary visitors cannot run these actions.</p></div>
+ <div className="panel" style={{marginBottom:18}}><div className="field"><label>Testing access key</label><input type="password" value={key} onChange={e=>setKey(e.target.value)} placeholder="Enter TEST_TOOLS_KEY"/></div></div>
+ <div className="test-grid">{actions.map(([id,title,desc])=><div className="test-action" key={id}><h3>{title}</h3><p>{desc}</p><button className="btn secondary" disabled={busy||!key} onClick={()=>run(id)}>{busy?"Working...":"Run test"}</button></div>)}</div>
+ <section className="section"><div className="section-head"><h2>Operation result</h2></div><pre className="result">{result}</pre></section>
+ </main>;
+}
